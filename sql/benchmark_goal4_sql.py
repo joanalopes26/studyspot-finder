@@ -95,13 +95,16 @@ def create_proposed_indexes(cnx, cursor):
 
 def get_index_storage_kb(cursor):
     """Obtém métricas de espaço em disco (KB) das tabelas e índices."""
+    cursor.execute("ANALYZE TABLE Business, Review, Business_Amenities, User")
+    cursor.fetchall()
+
     cursor.execute("""
         SELECT TABLE_NAME, ROUND(INDEX_LENGTH / 1024, 2) AS index_kb
         FROM INFORMATION_SCHEMA.TABLES
         WHERE TABLE_SCHEMA = 'studyspot'
     """)
     rows = cursor.fetchall()
-    stats = {row["TABLE_NAME"]: float(row["index_kb"] or 0) for row in rows}
+    stats = {row["TABLE_NAME"].lower(): float(row["index_kb"] or 0) for row in rows}
     stats["total_kb"] = sum(stats.values())
     return stats
 
@@ -265,7 +268,10 @@ def main():
     output_lines.append("\n" + "=" * 75)
     output_lines.append(" IMPACTO NO ARMAZENAMENTO EM DISCO (STORAGE OVERHEAD - MYSQL)")
     output_lines.append("=" * 75)
-    output_lines.append(f"Tamanho de Índices em Disco: {storage_before['total_kb']:.1f} KB --> {storage_after['total_kb']:.1f} KB")
+    output_lines.append(f"Tamanho dos Índices (Business): {storage_before.get('business', 0):.1f} KB --> {storage_after.get('business', 0):.1f} KB")
+    output_lines.append(f"Tamanho dos Índices (Review): {storage_before.get('review', 0):.1f} KB --> {storage_after.get('review', 0):.1f} KB")
+    output_lines.append(f"Tamanho dos Índices (Business_Amenities): {storage_before.get('business_amenities', 0):.1f} KB --> {storage_after.get('business_amenities', 0):.1f} KB")
+    output_lines.append(f"Tamanho Total de Índices (MySQL): {storage_before['total_kb']:.1f} KB --> {storage_after['total_kb']:.1f} KB")
     output_lines.append("=" * 75)
 
     relatorio_txt = "\n".join(output_lines)

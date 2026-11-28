@@ -4,31 +4,34 @@
 ===========================================================================
 Operação / Query          | Baseline (ms)  | Otimizado (ms) | Variação    
 ===========================================================================
-Q0: Contagem Total        |        1.73 ms |        1.13 ms |       -34.9%
-Q1: Espacial (<1km)       |       99.08 ms |       94.34 ms |        -4.8%
-Q2: Free Wi-Fi            |        5.03 ms |        2.23 ms |       -55.7%
-Q3: Top 10 Ranking        |        2.91 ms |        0.71 ms |       -75.7%
-Q4: Outlets % (Aggr)      |     1271.61 ms |     1076.96 ms |       -15.3%
-Q5: User History          |        0.90 ms |        1.03 ms |       +14.5%
-Q6: Tendência Temporal    |        3.63 ms |        4.06 ms |       +11.9%
-CRUD: Insert Multi        |       13.60 ms |       13.88 ms |        +2.1%
-CRUD: Update Amenities    |        0.47 ms |        0.44 ms |        -5.8%
-CRUD: Delete Multi        |       12.08 ms |       11.44 ms |        -5.3%
+Q0: Contagem Total        |        1.59 ms |        1.20 ms |       -24.5%
+Q1: Espacial (<1km)       |       84.93 ms |       99.08 ms |       +16.7%
+Q2: Free Wi-Fi            |        4.02 ms |        2.47 ms |       -38.5%
+Q3: Top 10 Ranking        |        2.94 ms |        0.79 ms |       -73.2%
+Q4: Outlets % (Aggr)      |     1083.87 ms |     1014.81 ms |        -6.4%
+Q5: User History          |        1.12 ms |        0.78 ms |       -30.0%
+Q6: Tendência Temporal    |        3.53 ms |        3.16 ms |       -10.5%
+CRUD: Insert Multi        |       13.20 ms |       12.47 ms |        -5.5%
+CRUD: Update Amenities    |        0.65 ms |        0.36 ms |       -44.3%
+CRUD: Delete Multi        |       12.33 ms |       10.16 ms |       -17.6%
 ===========================================================================
 
 ===========================================================================
  ANÁLISE DOS QUERY PLANS (EXPLAIN MYSQL)
 ===========================================================================
  Q2 - Free Wi-Fi em Santa Barbara (Baseline):
- - Baseline: Tabela: b | Tipo: ALL | Linhas Examinadas: 4774 | Extra: Using where
+ - Baseline: Tabela: b | Tipo: ALL | Linhas Examinadas: 4578 | Extra: Using where
  - Otimizado: Tabela: b | Tipo: ref | Key: idx_business_city_stars_reviews | Linhas Examinadas: 144
 
 Q3 (Top 10 Ranking):
- - Baseline: Tipo: ALL | Linhas Examinadas: 4774 | Extra: Using where; Using filesort
+ - Baseline: Tipo: ALL | Linhas Examinadas: 4578 | Extra: Using where; Using filesort
  - Otimizado: Tipo: ref | Key: idx_business_city_stars_reviews | Linhas Examinadas: 144 | Extra: None
 
 ===========================================================================
  IMPACTO NO ARMAZENAMENTO EM DISCO (STORAGE OVERHEAD - MYSQL)
 ===========================================================================
-Tamanho de Índices em Disco: 25488.0 KB --> 25488.0 KB
+Tamanho dos Índices (Business): 0.0 KB --> 0.0 KB
+Tamanho dos Índices (Review): 23744.0 KB --> 23744.0 KB
+Tamanho dos Índices (Business_Amenities): 176.0 KB --> 176.0 KB
+Tamanho Total de Índices (MySQL): 25488.0 KB --> 25488.0 KB
 ===========================================================================
