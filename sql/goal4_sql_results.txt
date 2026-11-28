@@ -1,0 +1,34 @@
+
+===========================================================================
+ TABELA COMPARATIVA DE DESEMPENHO (GOAL 4 - MYSQL)
+===========================================================================
+Operação / Query          | Baseline (ms)  | Otimizado (ms) | Variação    
+===========================================================================
+Q0: Contagem Total        |        1.73 ms |        1.13 ms |       -34.9%
+Q1: Espacial (<1km)       |       99.08 ms |       94.34 ms |        -4.8%
+Q2: Free Wi-Fi            |        5.03 ms |        2.23 ms |       -55.7%
+Q3: Top 10 Ranking        |        2.91 ms |        0.71 ms |       -75.7%
+Q4: Outlets % (Aggr)      |     1271.61 ms |     1076.96 ms |       -15.3%
+Q5: User History          |        0.90 ms |        1.03 ms |       +14.5%
+Q6: Tendência Temporal    |        3.63 ms |        4.06 ms |       +11.9%
+CRUD: Insert Multi        |       13.60 ms |       13.88 ms |        +2.1%
+CRUD: Update Amenities    |        0.47 ms |        0.44 ms |        -5.8%
+CRUD: Delete Multi        |       12.08 ms |       11.44 ms |        -5.3%
+===========================================================================
+
+===========================================================================
+ ANÁLISE DOS QUERY PLANS (EXPLAIN MYSQL)
+===========================================================================
+ Q2 - Free Wi-Fi em Santa Barbara (Baseline):
+ - Baseline: Tabela: b | Tipo: ALL | Linhas Examinadas: 4774 | Extra: Using where
+ - Otimizado: Tabela: b | Tipo: ref | Key: idx_business_city_stars_reviews | Linhas Examinadas: 144
+
+Q3 (Top 10 Ranking):
+ - Baseline: Tipo: ALL | Linhas Examinadas: 4774 | Extra: Using where; Using filesort
+ - Otimizado: Tipo: ref | Key: idx_business_city_stars_reviews | Linhas Examinadas: 144 | Extra: None
+
+===========================================================================
+ IMPACTO NO ARMAZENAMENTO EM DISCO (STORAGE OVERHEAD - MYSQL)
+===========================================================================
+Tamanho de Índices em Disco: 25488.0 KB --> 25488.0 KB
+===========================================================================
