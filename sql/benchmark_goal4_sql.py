@@ -67,20 +67,25 @@ def drop_secondary_indexes(cnx, cursor):
     """Remove índices secundários mantendo apenas PRIMARY KEY e SPATIAL."""
 
     print("\n--- A remover índices secundários para teste BASELINE ---")
+    cursor.execute("SET FOREIGN_KEY_CHECKS = 0")
 
     tables = ["Business_Amenities", "Business", "Review"]
     for table in tables:
         cursor.execute(f"SHOW INDEX FROM {table}")
         indexes = cursor.fetchall()
+        seen = set()
         for idx in indexes:
             idx_name = idx["Key_name"]
             idx_type = idx.get("Index_type", "")
-            if idx_name != "PRIMARY" and idx_type != "SPATIAL":
+            if idx_name != "PRIMARY" and idx_type != "SPATIAL" and idx_name not in seen:
+                seen.add(idx_name)
                 try:
-                    cursor.execute(f"DROP INDEX {idx_name} ON {table}")
+                    cursor.execute(f"DROP INDEX `{idx_name}` ON `{table}`")
                     print(f" [{table}] Removido índice: {idx_name}")
-                except Exception:
-                    pass
+                except Exception as e:
+                    print(f" [{table}] Aviso ao remover {idx_name}: {e}")
+
+    cursor.execute("SET FOREIGN_KEY_CHECKS = 1")
     print(" Índices secundários removidos com sucesso.")
 
 def create_proposed_indexes(cnx, cursor):
@@ -95,6 +100,8 @@ def create_proposed_indexes(cnx, cursor):
 
 def get_index_storage_kb(cursor):
     """Obtém métricas de espaço em disco (KB) das tabelas e índices."""
+    # Desativa a cache de estatísticas do MySQL 8.0 para forçar leitura real do disco:
+    cursor.execute("SET SESSION information_schema_stats_expiry = 0")
     cursor.execute("ANALYZE TABLE Business, Review, Business_Amenities, User")
     cursor.fetchall()
 
@@ -105,7 +112,7 @@ def get_index_storage_kb(cursor):
     """)
     rows = cursor.fetchall()
     stats = {row["TABLE_NAME"].lower(): float(row["index_kb"] or 0) for row in rows}
-    stats["total_kb"] = sum(stats.values())
+    stats["total_kb"] = sum(v for k, v in stats.items() if k != "total_kb")
     return stats
 
 def extract_explain_plans(cursor):

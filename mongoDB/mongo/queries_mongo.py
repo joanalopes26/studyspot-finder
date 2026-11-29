@@ -1,5 +1,6 @@
 import time
 import pprint
+import pymongo
 from pymongo import MongoClient
 
 MONGO_URI = "mongodb://localhost:27017"
@@ -15,24 +16,23 @@ def ensure_indexes(db):
     """Garante a existência de todos os índices necessários para otimizar as queries."""
     print("--- [ÍNDICES] A verificar / criar índices ---")
     
-    # Q1: Geoespacial em venues (não especificar 'name' para reutilizar 'location_2dsphere' já criado pelo init_mongo_schema)
-    db.venues.create_index([("location", "2dsphere")])
-    
-    # Q2: Comodidades (Wi-Fi)
-    db.venues.create_index([("amenities.wifi", 1)])
-    
-    # Q3: Cidade + Estrelas + Contagem de reviews (Composto)
-    db.venues.create_index([("city", 1), ("stars", -1), ("review_count", -1)])
-    
-    # Q4: Lookup venue_id e flags
-    db.reviews.create_index([("venue_id", 1)])
-    db.reviews.create_index([("mentions_outlets", 1)])
-    
-    # Q5: Reviews por utilizador
-    db.reviews.create_index([("user_id", 1), ("date", -1)])
-    
-    # Q6: Reviews por venue + data (Temporal)
-    db.reviews.create_index([("venue_id", 1), ("date", 1)])
+    indexes_to_create = [
+        (db.venues, [("location", "2dsphere")]),
+        (db.venues, [("amenities.wifi", 1)]),
+        (db.venues, [("city", 1), ("stars", -1), ("review_count", -1)]),
+        (db.reviews, [("venue_id", 1)]),
+        (db.reviews, [("mentions_outlets", 1)]),
+        (db.reviews, [("user_id", 1), ("date", -1)]),
+        (db.reviews, [("venue_id", 1), ("date", 1)]),
+    ]
+    for coll, idx_spec in indexes_to_create:
+        try:
+            coll.create_index(idx_spec)
+        except pymongo.errors.OperationFailure as e:
+            if e.code == 85: # Index already exists with a different name
+                pass
+            else:
+                raise e
     
     print(" Índices verificados/criados com sucesso.\n")
 
