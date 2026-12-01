@@ -4,16 +4,16 @@
 ===========================================================================
 Operação / Query          | Baseline (ms)  | Otimizado (ms) | Variação    
 ---------------------------------------------------------------------------
-Q0: Contagem Total        |        8.93 ms |        2.59 ms |       -71.0%
-Q1: Espacial (<1km)       |        4.96 ms |        2.41 ms |       -51.5%
-Q2: Free Wi-Fi            |        5.67 ms |        1.84 ms |       -67.5%
-Q3: Top 10 Ranking        |        4.47 ms |        1.00 ms |       -77.6%
-Q4: Outlets % (Aggr)      |     4572.44 ms |     4308.04 ms |        -5.8%
-Q5: User History          |       52.73 ms |        2.11 ms |       -96.0%
-Q6: Tendência Temporal    |       43.10 ms |        4.22 ms |       -90.2%
-CRUD: Insert Multi        |        5.95 ms |        1.40 ms |       -76.5%
-CRUD: Update Amenities    |        1.25 ms |        0.37 ms |       -70.2%
-CRUD: Delete Multi        |        1.35 ms |        0.93 ms |       -31.0%
+Q0: Contagem Total        |       25.91 ms |        8.32 ms |       -67.9%
+Q1: Espacial (<1km)       |       14.91 ms |        6.84 ms |       -54.2%
+Q2: Free Wi-Fi            |       16.52 ms |       15.93 ms |        -3.5%
+Q3: Top 10 Ranking        |       13.75 ms |        2.10 ms |       -84.8%
+Q4: Outlets % (Aggr)      |     2322.92 ms |     1683.59 ms |       -27.5%
+Q5: User History          |      211.70 ms |        6.11 ms |       -97.1%
+Q6: Tendência Temporal    |      175.64 ms |       22.74 ms |       -87.1%
+CRUD: Insert Multi        |       10.21 ms |        5.76 ms |       -43.6%
+CRUD: Update Amenities    |        2.53 ms |        1.65 ms |       -34.6%
+CRUD: Delete Multi        |        6.89 ms |       15.12 ms |      +119.2%
 ---------------------------------------------------------------------------
 
 ===========================================================================
@@ -31,6 +31,6 @@ Q3 (Top 10 Ranking):
  IMPACTO NO ARMAZENAMENTO EM DISCO (STORAGE OVERHEAD)
 ===========================================================================
 Tamanho dos Índices (Venues):  280.0 KB  -->  404.0 KB
-Tamanho dos Índices (Reviews): 6200.0 KB  -->  11764.0 KB
-Tamanho Total de Índices:     6480.0 KB  -->  12168.0 KB
+Tamanho dos Índices (Reviews): 3344.0 KB  -->  8908.0 KB
+Tamanho Total de Índices:     3624.0 KB  -->  9312.0 KB
 ===========================================================================
