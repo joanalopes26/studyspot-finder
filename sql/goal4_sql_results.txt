@@ -4,27 +4,27 @@
 ===========================================================================
 Operação / Query          | Baseline (ms)  | Otimizado (ms) | Variação    
 ===========================================================================
-Q0: Contagem Total        |        2.23 ms |        1.21 ms |       -45.8%
-Q1: Espacial (<1km)       |       76.83 ms |       73.04 ms |        -4.9%
-Q2: Free Wi-Fi            |        3.24 ms |        2.05 ms |       -36.9%
-Q3: Top 10 Ranking        |        2.37 ms |        0.72 ms |       -69.5%
-Q4: Outlets % (Aggr)      |     1197.45 ms |      864.07 ms |       -27.8%
-Q5: User History          |        0.99 ms |        0.65 ms |       -34.3%
-Q6: Tendência Temporal    |        3.36 ms |        2.82 ms |       -16.0%
-CRUD: Insert Multi        |       10.74 ms |       14.43 ms |       +34.4%
-CRUD: Update Amenities    |        0.48 ms |        0.46 ms |        -3.0%
-CRUD: Delete Multi        |       10.00 ms |       10.76 ms |        +7.7%
+Q0: Contagem Total        |        1.48 ms |        0.92 ms |       -38.3%
+Q1: Espacial (<1km)       |       76.06 ms |       66.01 ms |       -13.2%
+Q2: Free Wi-Fi            |        3.48 ms |        2.93 ms |       -15.9%
+Q3: Top 10 Ranking        |        2.64 ms |        0.53 ms |       -80.0%
+Q4: Outlets % (Aggr)      |      278.67 ms |      228.21 ms |       -18.1%
+Q5: User History          |        0.72 ms |        0.70 ms |        -2.3%
+Q6: Tendência Temporal    |        3.09 ms |        3.14 ms |        +1.4%
+CRUD: Insert Multi        |       11.77 ms |       11.13 ms |        -5.5%
+CRUD: Update Amenities    |        0.40 ms |        0.34 ms |       -16.4%
+CRUD: Delete Multi        |       10.69 ms |        9.66 ms |        -9.6%
 ===========================================================================
 
 ===========================================================================
  ANÁLISE DOS QUERY PLANS (EXPLAIN MYSQL)
 ===========================================================================
  Q2 - Free Wi-Fi em Santa Barbara (Baseline):
- - Baseline: Tabela: b | Tipo: ALL | Linhas Examinadas: 5090 | Extra: Using where
+ - Baseline: Tabela: b | Tipo: ALL | Linhas Examinadas: 4932 | Extra: Using where
  - Otimizado: Tabela: b | Tipo: ref | Key: idx_business_city_stars_reviews | Linhas Examinadas: 144
 
 Q3 (Top 10 Ranking):
- - Baseline: Tipo: ALL | Linhas Examinadas: 5090 | Extra: Using where; Using filesort
+ - Baseline: Tipo: ALL | Linhas Examinadas: 4932 | Extra: Using where; Using filesort
  - Otimizado: Tipo: ref | Key: idx_business_city_stars_reviews | Linhas Examinadas: 144 | Extra: None
 
 ===========================================================================
