@@ -157,17 +157,24 @@ def query_3_top10_zone(cursor, city="Santa Barbara"):
 def query_4_outlets_pct(cursor):
     """
     Calcula por cidade a percentagem de reviews que mencionam tomadas elétricas ("outlets")
-    Realiza JOIN entre Review e Business, agregando os resultados condicionalmente
+    Usa diretamente a flag booleana 'mentions_outlets' (SUM),
+    Pré-agrega as reviews por business_id numa subquery derivada antes de efetuar o JOIN
     """
     start = time.perf_counter()
 
     sql = """
         SELECT b.city,
-            COUNT(r.review_id) AS total_reviews,
-            SUM(CASE WHEN r.mentions_outlets = 1 OR r.text LIKE '%outlet%' THEN 1 ELSE 0 END) AS outlet_reviews,
-            ROUND((SUM(CASE WHEN r.mentions_outlets = 1 OR r.text LIKE '%outlet%' THEN 1 ELSE 0 END) / COUNT(r.review_id)) * 100, 2) AS pct_outlets
-        FROM Review r
-        JOIN Business b ON r.business_id = b.business_id
+            SUM(r_agg.total_reviews) AS total_reviews,
+            SUM(r_agg.outlet_reviews) AS outlet_reviews,
+            ROUND((SUM(r_agg.outlet_reviews) / SUM(r_agg.total_reviews)) * 100, 2) AS pct_outlets
+        FROM (
+            SELECT business_id,
+                COUNT(review_id) AS total_reviews,
+                SUM(mentions_outlets) AS outlet_reviews
+            FROM Review
+            GROUP BY business_id
+        ) AS r_agg  
+        JOIN Business b ON r_agg.business_id = b.business_id
         GROUP BY b.city
         ORDER BY total_reviews DESC
     """
@@ -183,8 +190,8 @@ def query_4_outlets_pct(cursor):
 def query_5_user_history(cursor, user_id=None):
     """
     Listar todos os locais onde um utilizador submeteu reviews
-    Realiza JOIN entre User, Review e Business.
-    Se não for fornecido user_id, pesquisa o utilizador mais ativo (com mais reviews).
+    Filtra na tabela Review por user_id,
+    JOIN direto com a tabela Business sem aceder à tabela User
     """
     if not user_id:
         cursor.execute("SELECT user_id FROM User ORDER BY review_count DESC LIMIT 1")
@@ -194,8 +201,7 @@ def query_5_user_history(cursor, user_id=None):
     start = time.perf_counter()
 
     sql = """
-        SELECT r.user_id, b.business_id AS venue_id, b.name AS venue_name, b.city,
-               r.stars AS user_stars, r.review_date AS date
+        SELECT r.user_id, b.business_id AS venue_id, b.name AS venue_name, b.city, r.stars AS user_stars, r.review_date AS date
         FROM Review r
         JOIN Business b ON r.business_id = b.business_id
         WHERE r.user_id = %s
@@ -213,8 +219,8 @@ def query_5_user_history(cursor, user_id=None):
 def query_6_venue_trend(cursor, venue_id=None):
     """
     Analisa a evolução anual de um estabelecimento: número de reviews e rating médio por ano
-    Opera apenas sobre a coleção reviews
-    Se não for fornecido venue_id, pesquisa o estabelecimento com maior número de reviews.
+    Utiliza o índice composto (business_id, review_date ASC)
+    Utiliza COUNT(*) em vez de COUNT(review_id) para otimizar a agregação no InnoDB
     """
     venue_name = "N/A"
     if not venue_id:
@@ -235,7 +241,7 @@ def query_6_venue_trend(cursor, venue_id=None):
 
     sql = """
         SELECT YEAR(r.review_date) AS year,
-               COUNT(r.review_id) AS review_count,
+               COUNT(*) AS review_count,
                ROUND(AVG(r.stars), 2) AS avg_stars
         FROM Review r
         WHERE r.business_id = %s
@@ -397,8 +403,8 @@ def main():
     res3, t3 = query_3_top10_zone(cursor)
     print(f"\n[Q3]  Top 10 Lugares com Melhores Reviews em Santa Barbara (Filtering + Sorting)")
     print(f"     Tempo: {t3:.2f} ms | Resultados: {len(res3)}")
-    for i, v in enumerate(res3[:3], 1):
-        print(f"     #{i}: {v.get('name')} - {v.get('stars')}  ({v.get('review_count')} reviews)")
+    for i, v in enumerate(res3, 1):
+        print(f"     #{i}: {v.get('name')} - {v.get('stars')} ★ ({v.get('review_count')} reviews)")
 
     #Q4
     res4, t4 = query_4_outlets_pct(cursor)
@@ -410,9 +416,13 @@ def main():
     #Q5
     res5, t5, uid = query_5_user_history(cursor)
     print(f"\n[Q5] Histórico de Lugares do Utilizador mais ativo '{uid}' (Multi-entidade / Lookup)")
-    print(f"     Tempo: {t5:.2f} ms | Lugares visitados: {len(res5)}")
+    print(f"     Tempo: {t5:.2f} ms | Lugares visitados (reviews): {len(res5)}")
     if res5:
-        print(f"     Última visita: {res5[0].get('venue_name')} ({res5[0].get('city')}) - {res5[0].get('user_stars')} ")
+        print(f" Visitas registadas:")
+        for r in res5:
+            d_str = r.get('date').strftime('%Y-%m-%d') if r.get('date') and hasattr(r.get('date'), 'strftime') else str(r.get('date'))
+            print(f" - {r.get('venue_name')} ({r.get('city')}): {r.get('user_stars')} ★ em {d_str}")
+        
 
     #Q6
     res6, t6, vid, vname = query_6_venue_trend(cursor)
