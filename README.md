@@ -159,13 +159,18 @@ Executa o teste comparativo de latência (5 iterações) entre a fase *Baseline*
 │   └── benchmark_goal4_sql.py     # Benchmark do Goal 4 no MySQL
 │
 └── mongoDB/
-    ├── init_mongo_schema.py         # Inicialização e validação JSON Schema no MongoDB
-    ├── load_mongo.py                # Ingestão de documentos em lote no MongoDB
-    ├── queries_mongo.py             # Queries Q0-Q6 e CRUD no MongoDB
-    ├── verify_consistency.py        # Validação de integridade no MongoDB
-    ├── multiple_clients_mongodb.py  # Teste de concorrência (Lost Update, CAS, $inc)
-    ├── transactions_mongodb.py      # Transações multi-documento e Rollback no MongoDB
-    └── benchmark_goal4.py           # Benchmark do Goal 4 no MongoDB
+    ├── mongo/
+    │   ├── init_mongo_schema.py         # Inicialização e validação JSON Schema no MongoDB
+    │   ├── load_mongo.py                # Ingestão de documentos em lote no MongoDB
+    │   ├── queries_mongo.py             # Queries Q0-Q6 e CRUD no MongoDB
+    │   ├── verify_consistency.py        # Validação de integridade no MongoDB
+    │   ├── multiple_clients_mongodb.py  # Teste de concorrência (Lost Update, CAS, $inc)
+    │   ├── transactions_mongodb.py      # Transações multi-documento e Rollback no MongoDB
+    │   └── benchmark_goal4.py           # Benchmark do Goal 4 no MongoDB
+    │
+    └── mongoDB_schema/
+        └── mongo_schema.js   # JSON Schema do MongoDB
+
 ```
 
 ---
