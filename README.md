@@ -49,7 +49,7 @@ Cria as bases de dados, tabelas/coleções, restrições e validações de esque
 
 - **MySQL:**
   ```bash
-  python3 sql_schema.py
+  python3 schema_mysql.sql
   ```
 - **MongoDB:**
   ```bash
@@ -63,7 +63,7 @@ Carrega o dataset filtrado do Yelp para os dois sistemas.
 
 - **MySQL (Batch Ingestion):**
   ```bash
-  python3 insert_sql.py
+  python3 insert_mysql.py
   ```
 - **MongoDB (`insert_many` em Lotes de 5000):**
   ```bash
